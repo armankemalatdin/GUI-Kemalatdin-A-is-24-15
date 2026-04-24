@@ -1,0 +1,127 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+/**
+ * Java GUI Калькулятор
+ * Авторы: Kemalatdin A.
+ */
+public class Calculator extends JFrame implements ActionListener {
+    // Экран (дисплей)
+    private JTextField display;
+    // Сандар мен амалдар сақталатын айнымалылар
+    private double firstNum = 0;
+    private String operator = "";
+    private boolean start = true;
+
+    public Calculator() {
+        // Терезе баптаулары
+        setTitle("Java GUI Calculator");
+        setSize(350, 450);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new BorderLayout(10, 10));
+
+        // Жоғарғы дисплей бөлімі
+        display = new JTextField("0");
+        display.setFont(new Font("Arial", Font.BOLD, 30));
+        display.setHorizontalAlignment(JTextField.RIGHT);
+        display.setEditable(false);
+        display.setBackground(Color.WHITE);
+        add(display, BorderLayout.NORTH);
+
+        // Батырмалар панелі
+        JPanel panel = new JPanel();
+        panel.setLayout(new GridLayout(4, 4, 10, 10));
+
+        // Батырмалар тізімі
+        String[] buttons = {
+            "7", "8", "9", "/",
+            "4", "5", "6", "*",
+            "1", "2", "3", "-",
+            "0", "C", "=", "+"
+        };
+
+        // Батырмаларды циклмен жасап, панельге қосу
+        for (String text : buttons) {
+            JButton button = new JButton(text);
+            button.setFont(new Font("Arial", Font.BOLD, 20));
+            button.addActionListener(this); // Оқиға өңдеушісін қосу
+            panel.add(button);
+        }
+
+        add(panel, BorderLayout.CENTER);
+        
+        // Терезені экран ортасына қою
+        setLocationRelativeTo(null);
+        setVisible(true);
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        String command = e.getActionCommand();
+
+        // Егер сан басылса
+        if ("0123456789".contains(command)) {
+            if (start) {
+                display.setText(command);
+                start = false;
+            } else {
+                display.setText(display.getText() + command);
+            }
+        } 
+        // Егер "C" (тазалау) басылса
+        else if (command.equals("C")) {
+            display.setText("0");
+            firstNum = 0;
+            operator = "";
+            start = true;
+        } 
+        // Егер "=" басылса
+        else if (command.equals("=")) {
+            if (!operator.isEmpty()) {
+                calculate(Double.parseDouble(display.getText()));
+                operator = "";
+                start = true;
+            }
+        } 
+        // Егер амалдар (+, -, *, /) басылса
+        else {
+            if (!operator.isEmpty()) {
+                calculate(Double.parseDouble(display.getText()));
+            } else {
+                firstNum = Double.parseDouble(display.getText());
+            }
+            operator = command;
+            start = true;
+        }
+    }
+
+    // Есептеу логикасы
+    private void calculate(double secondNum) {
+        switch (operator) {
+            case "+": firstNum += secondNum; break;
+            case "-": firstNum -= secondNum; break;
+            case "*": firstNum *= secondNum; break;
+            case "/": 
+                if (secondNum != 0) {
+                    firstNum /= secondNum;
+                } else {
+                    display.setText("Error");
+                    return;
+                }
+                break;
+        }
+        display.setText(String.valueOf(firstNum));
+    }
+
+    // Бағдарламаны іске қосу
+    public static void main(String[] args) {
+        // Көріністі жақсарту (System Look and Feel)
+        try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception ignored) {}
+        
+        new Calculator();
+    }
+}
